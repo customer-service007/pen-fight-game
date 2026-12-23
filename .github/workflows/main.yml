@@ -46,6 +46,23 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Create debug.keystore if missing
+        run: |
+          if [ ! -f debug.keystore ]; then
+            STORE_PASS=$({ grep -oE 'storePassword\s*=\s*"[^"]+"' app/build.gradle.kts || true; } | head -n1 | cut -d'"' -f2)
+            KEY_PASS=$({ grep -oE 'keyPassword\s*=\s*"[^"]+"' app/build.gradle.kts || true; } | head -n1 | cut -d'"' -f2)
+            KEY_ALIAS=$({ grep -oE 'keyAlias\s*=\s*"[^"]+"' app/build.gradle.kts || true; } | head -n1 | cut -d'"' -f2)
+            STORE_PASS=${STORE_PASS:-android}
+            KEY_PASS=${KEY_PASS:-android}
+            KEY_ALIAS=${KEY_ALIAS:-androiddebugkey}
+            keytool -genkeypair -v -keystore debug.keystore \
+              -storepass "$STORE_PASS" \
+              -alias "$KEY_ALIAS" \
+              -keypass "$KEY_PASS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Fix gradlew and Build Debug APK
         run: |
           sed -i 's/\r$//' gradlew
