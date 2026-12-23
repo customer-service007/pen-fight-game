@@ -1,0 +1,6 @@
+{
+  "name": "কলম যুদ্ধ",
+  "description": "Classic South Asian school classroom 2D physics Pen Fight game with realistic torque, upright drop phase, procedural desk sound effects, 4-player pass-and-play, and AI bots.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
